@@ -1,0 +1,26 @@
+{
+  "opening": {
+    "match": "M17",
+    "rosters": {
+      "home": ["H1", "H2", "H3", "H4", "H5", "X", "Y", "Z"],
+      "away": ["G1", "G2", "G3", "G4", "G5"]
+    },
+    "starters": {
+      "home": ["H1", "H2", "H3", "H4", "H5"],
+      "away": ["G1", "G2", "G3", "G4", "G5"]
+    }
+  },
+  "steps": {
+    "first_leave": {"player": "H1", "gate": "A", "request": "leave-1"},
+    "first_assign": {"player": "X", "gate": "A", "request": "assign-1"},
+    "first_admit": {"gate": "A", "request": "admit-1"},
+    "move": {"gate": "B", "request": "move-1"},
+    "other_leave": {"player": "H2", "gate": "B", "request": "leave-2"},
+    "other_assign": {"player": "Y", "gate": "B", "request": "assign-2"},
+    "other_admit": {"gate": "B", "request": "admit-2"},
+    "return_leave": {"player": "X", "gate": "A", "request": "leave-3"},
+    "book": {"request": "shift-1"},
+    "next_assign": {"player": "Z", "gate": "B", "request": "assign-3"},
+    "next_admit": {"gate": "B", "request": "admit-3"}
+  }
+}
