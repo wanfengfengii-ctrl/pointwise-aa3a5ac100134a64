@@ -62,6 +62,17 @@ CREATE TABLE IF NOT EXISTS books (
     match TEXT NOT NULL REFERENCES matches(match),
     body TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS finishes (
+    request TEXT PRIMARY KEY REFERENCES requests(request),
+    match TEXT NOT NULL UNIQUE REFERENCES matches(match),
+    stage TEXT NOT NULL CHECK(stage IN ('pending', 'finished'))
+);
+CREATE TABLE IF NOT EXISTS finish_gates (
+    match TEXT NOT NULL REFERENCES matches(match),
+    gate TEXT NOT NULL,
+    recorded_ns INTEGER NOT NULL,
+    PRIMARY KEY (match, gate)
+);
 CREATE INDEX IF NOT EXISTS departures_by_match ON departures(match, sequence);
 CREATE INDEX IF NOT EXISTS vacancies_by_match ON vacancies(match, team);
 CREATE INDEX IF NOT EXISTS permits_by_match ON permits(match);

@@ -4,7 +4,7 @@ from dispatch.status import (
     record_confirmed_entry, register_permit,
 )
 from exit.vacancies import get_vacancy, reserve_vacancy
-from match.lifecycle import require_playing
+from match.lifecycle import require_open_match, require_playing
 from match.session import read_match
 from match.storage import match_transaction
 from wire import Problem, encode
@@ -20,6 +20,7 @@ def move_assignment(db, link, permit, gate, request):
             if original is None:
                 raise Problem(404, 'permit_not_found')
             require_playing(read_match(db, original['match']))
+            require_open_match(db, original['match'])
             if gate == original['gate']:
                 raise Problem(409, 'same_gate')
             if db.execute('SELECT 1 FROM moves WHERE original = ?', (permit,)).fetchone():
@@ -60,6 +61,7 @@ def _resume_original(db, link, request, original, receiver_gate):
         if slot['receipt'] is not None or slot['active_permit'] != number:
             flag_evidence(db, number, 'settlement_vacancy_conflict')
             return {'status': 'pending', 'vacancy': vacancy}, None
+        require_open_match(db, original['match'])
         receiver = f'P:{request}'
         register_permit(db, receiver, slot, original['player'], receiver_gate)
         reserve_vacancy(db, vacancy, receiver, previous=number)

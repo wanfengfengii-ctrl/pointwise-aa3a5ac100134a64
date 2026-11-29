@@ -1,3 +1,4 @@
+from entry.finish import is_match_closed
 from entry.storage import gate_transaction
 from match.roster import TEAMS
 from wire import Problem, identifiers
@@ -24,9 +25,12 @@ def install_permit(db, gate, data):
     with gate_transaction(db):
         original = get_permit(db, data['permit'])
         if original is None:
+            state = 'stopped' if is_match_closed(db, data['match']) else 'active'
             db.execute(
-                'INSERT INTO permits VALUES (:permit, :match, :team, :vacancy, :player, :gate, \'active\')',
-                data,
+                'INSERT INTO permits(permit, match, team, vacancy, player, gate, state) '
+                'VALUES (?, ?, ?, ?, ?, ?, ?)',
+                (data['permit'], data['match'], data['team'], data['vacancy'],
+                 data['player'], data['gate'], state),
             )
         elif binding_of(original) != data:
             raise Problem(409, 'permit_binding_conflict')

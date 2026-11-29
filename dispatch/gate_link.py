@@ -32,3 +32,7 @@ class GateLink:
 
     def settle_permit(self, gate, permit):
         return self._exchange(gate, '/internal/settle', {'permit': permit})
+
+    def finish_match(self, gate, match, recorded_ns):
+        return self._exchange(gate, '/internal/finish',
+                              {'match': match, 'recorded_ns': recorded_ns})

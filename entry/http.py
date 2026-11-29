@@ -4,11 +4,12 @@ from contextlib import closing
 from http.server import ThreadingHTTPServer
 
 from entry.admit import admit_player
+from entry.finish import close_match
 from entry.permits import install_permit
 from entry.receipts import find_admit_request
 from entry.settle import read_permit_outcome, settle_permit
 from entry.storage import connect_gate_store, register_gate_identity
-from wire import JsonHandler, Problem, exchange, identifiers, loopback_url, text
+from wire import JsonHandler, Problem, exchange, fields, identifiers, loopback_url, text
 
 
 class GateHandler(JsonHandler):
@@ -33,6 +34,9 @@ class GateHandler(JsonHandler):
             if (method, path) == ('POST', '/internal/permit'):
                 installed = install_permit(db, server.gate, data)
                 return 200, read_permit_outcome(db, installed['permit'])
+            if (method, path) == ('POST', '/internal/finish'):
+                match, recorded_ns = fields(data, 'match', 'recorded_ns')
+                return 200, close_match(db, server.gate, text(match), recorded_ns)
             if (method, path) == ('POST', '/internal/settle'):
                 permit, = identifiers(data, 'permit')
                 return 200, settle_permit(db, permit)

@@ -8,6 +8,7 @@ from dispatch.gate_link import GateLink
 from dispatch.status import lookup_request
 from dispatch.transfer import move_assignment
 from exit.record import record_leave
+from finish.service import finish_match
 from handover.book import read_book, seal_book
 from handover.reconcile import read_current
 from match.session import open_match
@@ -42,6 +43,9 @@ class DeskHandler(JsonHandler):
             return read_current(db, link, *identifiers(data, 'match', 'team'))
         if route == ('POST', '/book'):
             return seal_book(db, link, *identifiers(data, 'match', 'request'))
+        if route == ('POST', '/finish'):
+            return finish_match(db, link, *identifiers(data, 'match', 'request'),
+                                clock=self.server.clock)
         if route == ('GET', '/book'):
             return read_book(db, *identifiers(data, 'book'))
         raise Problem(404, 'route_not_found')

@@ -54,6 +54,13 @@ def delivery_status(db, link, request, permit, success):
             if record_confirmed_entry(db, original, reply.get('receipt')) is None:
                 return {'status': 'pending', 'vacancy': binding['vacancy']}
         elif state != 'active':
+            finishing = db.execute('SELECT 1 FROM finishes WHERE match = ?',
+                                   (binding['match'],)).fetchone() is not None
+            if finishing:
+                # after the stop cutoff a stopped or late delivery can never be
+                # first-admitted, so the original request must not report success
+                db.execute("UPDATE permits SET state = 'stopped' WHERE permit = ?", (permit,))
+                return {'status': 'pending', 'vacancy': binding['vacancy']}
             if state in ('mismatched', 'stopped'):
                 flag_evidence(db, permit, 'unexpected_delivery_outcome')
             return {'status': 'pending', 'vacancy': binding['vacancy']}
@@ -174,4 +181,7 @@ def lookup_request(db, link, request):
     if original['kind'] == 'book':
         from handover.book import seal_book
         return seal_book(db, link, original['parameters']['match'], request)
+    if original['kind'] == 'finish':
+        from finish.service import resume_finish
+        return resume_finish(db, link, request)
     raise RuntimeError('incomplete local request')

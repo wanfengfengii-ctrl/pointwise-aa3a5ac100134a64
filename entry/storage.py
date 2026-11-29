@@ -27,6 +27,10 @@ CREATE TABLE IF NOT EXISTS admit_requests (
     request TEXT PRIMARY KEY,
     permit TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS closed_matches (
+    match TEXT PRIMARY KEY,
+    recorded_ns INTEGER NOT NULL
+);
 '''
 
 

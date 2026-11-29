@@ -5,7 +5,7 @@ from dispatch.status import list_confirmed_entries, load_permit, refresh_assignm
 from exit.eligibility import require_current_occurrence
 from exit.receipts import find_leave_receipt, list_leave_receipts, save_leave_receipt
 from exit.vacancies import create_vacancy
-from match.lifecycle import require_playing
+from match.lifecycle import require_open_match, require_playing
 from match.session import read_match
 from match.storage import match_transaction
 
@@ -22,6 +22,7 @@ def record_leave(db, link, match, occurrence, request, *, gate=None, clock=time.
             return {'status': 'left', 'receipt': find_leave_receipt(db, request)}
         session = read_match(db, match)
         require_playing(session)
+        require_open_match(db, match)
         actions = list_leave_receipts(db, match) + list_confirmed_entries(db, match)
         team, player = require_current_occurrence(session, actions, occurrence)
         receipt = save_leave_receipt(db, request, match, team, player, occurrence, gate, clock())

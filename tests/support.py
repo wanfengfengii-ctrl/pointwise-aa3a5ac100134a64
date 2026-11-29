@@ -158,6 +158,10 @@ class Game:
     def book(self, request):
         return self.send('/book', {'match': self.sample['opening']['match'], 'request': request})
 
+    def finish(self, request, *, match=None):
+        return self.send('/finish', {'match': match or self.sample['opening']['match'],
+                                     'request': request})
+
 
 class HttpCase(unittest.TestCase):
     def setUp(self):
